@@ -33,7 +33,7 @@ impl Stats {
         })
     }
 
-    pub(crate) fn get_and_serialise(&mut self) -> Vec<u8> {
+    pub(crate) fn get_and_serialise(&mut self) -> String {
         // Get used disk space
         self.disks_info.refresh();
         // Got to be a HashMap because of Apple/macOS wanting to be special.
