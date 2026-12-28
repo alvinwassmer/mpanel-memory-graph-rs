@@ -10,7 +10,7 @@ use crate::error_handler::{ProgramError, ProgramResult};
 pub(crate) struct Stats {
     memory_info: System,
     disks_info: Disks,
-    mac_addr: String,
+    mac_addr: Option<String>,
 }
 
 impl Stats {
@@ -19,13 +19,14 @@ impl Stats {
             RefreshKind::new().with_memory(
                 MemoryRefreshKind::everything()));
         let disks_info = Disks::new_with_refreshed_list();
-        let mac_addr_original = if let Some((name, data))
-            = Networks::new_with_refreshed_list().iter().next() {
-            data.mac_address()
-        } else {
-            MacAddr::UNSPECIFIED
+        let mac_addr = match config.interface_name.as_deref() {
+            Some(name) => match Networks::new_with_refreshed_list().get(name) {
+                Some(data) => format_mac_addr(data.mac_address()),
+                None => return ProgramResult::Err(
+                    ProgramError::NoInterfaceError(name.to_string())),
+            },
+            None => None,
         };
-        let mac_addr = mac_addr_original.to_string().replace(":", "");
         ProgramResult::Ok(Stats {
             memory_info,
             disks_info,
@@ -53,14 +54,31 @@ impl Stats {
         self.memory_info.refresh_memory();
         let memory_used_bytes = self.memory_info.used_memory();
         // Combine strings.
-        let output_string = memory_used_bytes.to_string()
-            + " " + disk_used_megabytes.to_string().as_str()
-            + " " + self.mac_addr.as_str();
-        output_string.into_bytes()
+        let mut output_string = format!("{memory_used_bytes} {disk_used_megabytes}");
+        if let Some(mac_addr) = &self.mac_addr {
+            output_string.push(' ');
+            output_string.push_str(mac_addr);
+        }
+        output_string
     }
+}
+
+fn format_mac_addr(mac_addr: MacAddr) -> Option<String> {
+    if mac_addr == MacAddr::UNSPECIFIED {
+        return None;
+    }
+    Some(mac_addr.to_string().replace(':', "").to_uppercase())
 }
 
 #[cfg(test)]
 mod tests {
+    use super::format_mac_addr;
+    use sysinfo::MacAddr;
+
+    #[test]
+    fn mac_addr_is_uppercase_without_colons() {
+        assert_eq!(format_mac_addr(MacAddr([0x52, 0x54, 0x00, 0xab, 0xcd, 0xef])),
+                   Some("525400ABCDEF".to_string()));
+    }
 
 }

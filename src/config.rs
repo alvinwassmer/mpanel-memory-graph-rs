@@ -86,6 +86,7 @@ impl ConfigBuilder {
         }
         self.config = matches.opt_str("c");
         self.stats_destination = matches.opt_str("s");
+        self.interface_name = matches.opt_str("e");
         self.root_path = match matches.opt_str("r") {
             Some(s) => Some(PathBuf::from(s)),
             None => None
@@ -142,12 +143,7 @@ impl ConfigBuilder {
         self.stats_destination = self.stats_destination.or(Some(STATS_DESTINATION_DEFAULT.to_string()));
         self.interface_name = self.interface_name.or_else(|| {
             let networks = Networks::new_with_refreshed_list();
-            // Get the first network interface and hope it's the internet interface
-            if let Some((interface_name, _)) = networks.iter().next() {
-                Some(interface_name.to_owned())
-            } else {
-                None
-            }
+            find_primary_interface(networks.keys().map(String::as_str))
         });
         self.root_path = self.root_path.or_else(|| {
             let mut disks = Disks::new_with_refreshed_list();
@@ -232,7 +228,31 @@ impl Config {
     }
 }
 
+fn find_primary_interface<'a>(names: impl Iterator<Item = &'a str>) -> Option<String> {
+    names
+        .filter(|name| name.starts_with("eth") || name.starts_with("ens"))
+        .min()
+        .map(str::to_owned)
+}
+
 fn print_help(program_name: &str, opts: Options) {
     let brief = format!("Usage: {} FILE [options]", program_name);
     print!("{}", opts.usage(&brief));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::find_primary_interface;
+
+    #[test]
+    fn picks_first_sorted_eth_or_ens_interface() {
+        let names = ["lo", "ens4", "docker0", "ens3", "br0"];
+        assert_eq!(find_primary_interface(names.into_iter()), Some("ens3".to_string()));
+    }
+
+    #[test]
+    fn no_primary_interface() {
+        let names = ["lo", "docker0", "wg0"];
+        assert_eq!(find_primary_interface(names.into_iter()), None);
+    }
 }
