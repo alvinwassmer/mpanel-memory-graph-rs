@@ -27,7 +27,8 @@ fn main() -> ExitResult {
         let socket = UdpSocket::bind(
             SocketAddr::from(([0, 0, 0, 0], 0))).unwrap();
         let data = stats.get_and_serialise();
-        socket.send_to(&data, config.stats_destination).unwrap();
+        socket.send_to(data.as_bytes(), config.stats_destination).unwrap();
+        eprintln!("Sent to {}: {data}", config.stats_destination);
         sleep(config.calculate_interval());
     }
     ExitResult::Ok
