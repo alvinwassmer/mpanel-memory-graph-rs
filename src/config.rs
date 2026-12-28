@@ -22,6 +22,7 @@ pub(crate) struct ConfigBuilder {
     min_interval: Option<String>,
     max_interval: Option<String>,
     root_path: Option<PathBuf>,
+    send_now: bool,
     // Values that will never leave the builder
     config: Option<String>,
 }
@@ -32,6 +33,7 @@ pub(crate) struct Config {
     pub(crate) min_interval: u64,
     pub(crate) max_interval: u64,
     pub(crate) root_path: PathBuf,
+    pub(crate) send_now: bool,
 }
 
 impl ConfigBuilder {
@@ -42,6 +44,7 @@ impl ConfigBuilder {
             min_interval: None,
             max_interval: None,
             root_path: None,
+            send_now: false,
             config: None,
         }
     }
@@ -90,6 +93,7 @@ impl ConfigBuilder {
             Some(s) => Some(PathBuf::from(s)),
             None => None
         };
+        self.send_now = matches.opt_present("n");
         self.min_interval = matches.opt_str("i");
         self.max_interval = matches.opt_str("j");
         ProgramResult::Ok(Some(self))
@@ -216,6 +220,7 @@ impl ConfigBuilder {
             min_interval,
             max_interval,
             root_path,
+            send_now: self.send_now,
         })
     }
 }

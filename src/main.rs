@@ -22,6 +22,9 @@ fn main() -> ExitResult {
     };
     let mut stats = Stats::get_stats(&config).unwrap();
 
+    if !config.send_now {
+        sleep(config.calculate_interval());
+    }
     loop {
         // Create socket to stats server
         let socket = UdpSocket::bind(
