@@ -27,7 +27,6 @@ pub(crate) enum ProgramError {
     MinGreaterThanMaxDurationError(u64, u64),
     ArgParseError(String),
     InvalidArgError(Vec<String>),
-    MissingInterfaceError,
     NoInterfaceError(String),
 }
 
@@ -73,7 +72,7 @@ impl Display for ProgramError {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         match self {
             ProgramError::IoError(e) => write!(f, "IO error: {e}"),
-
+            ProgramError::NoInterfaceError(name) => write!(f, "No such network interface: {name}"),
             _ => write!(f, "Unknown error"),
         }
     }
