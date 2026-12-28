@@ -61,8 +61,8 @@ impl ConfigBuilder {
         opts.optopt("e", "network-interface",
                     "set internet network interface to get MAC address from", "eth0");
         opts.optopt("i", "min-interval",
-                    "minimum interval between sending statistics, defaults to 5 minutes",
-                    "5m");
+                    "minimum interval between sending statistics, defaults to 1 minute",
+                    "1m");
         opts.optopt("j", "max-interval",
                     "maximum interval between sending statistics, defaults to 9 minutes",
                     "9m");
