@@ -223,7 +223,7 @@ impl ConfigBuilder {
 impl Config {
     pub(crate) fn calculate_interval(&self) -> Duration {
         // No point on calculating the interval if they're the same
-        if self.min_interval == self.min_interval {
+        if self.min_interval == self.max_interval {
             return Duration::from_secs(self.max_interval);
         };
         let random_interval_secs = thread_rng().gen_range(
